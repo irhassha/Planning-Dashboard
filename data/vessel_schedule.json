@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-17T17:29:36.159Z",
+  "lastUpdated": "2026-12-17T21:32:53.962Z",
   "totalScraped": 71,
   "totalFiltered": 41,
   "vessels": [
@@ -537,7 +537,7 @@
       "status": "REGISTER",
       "etb": "2026-12-19 14:00:00",
       "ata": "",
-      "etd": "2026-12-20 14:00:00",
+      "etd": "2026-12-20 19:00:00",
       "atd": "",
       "openStacking": "2026-12-16 01:00:00",
       "closingDocument": "2026-12-18 21:59:00",
