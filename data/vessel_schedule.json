@@ -1,8 +1,23 @@
 {
-  "lastUpdated": "2026-12-18T11:40:10.625Z",
+  "lastUpdated": "2026-12-18T16:58:06.652Z",
   "totalScraped": 72,
-  "totalFiltered": 42,
+  "totalFiltered": 41,
   "vessels": [
+    {
+      "vessel": "SITC LIANYUNGANG",
+      "line": "SIT",
+      "voyIn": "2634S",
+      "voyOut": "2635N",
+      "service": "JTH",
+      "status": "ACTIVE",
+      "etb": "2026-12-18 20:00:00",
+      "ata": "2026-12-18 20:30:00",
+      "etd": "2026-12-19 18:00:00",
+      "atd": "",
+      "openStacking": "2026-12-15 01:00:00",
+      "closingDocument": "2026-12-18 16:00:00",
+      "closingPhysic": "2026-12-18 18:00:00"
+    },
     {
       "vessel": "EVER BUILD",
       "line": "EMC",
@@ -17,21 +32,6 @@
       "openStacking": "2026-12-14 01:00:00",
       "closingDocument": "2026-12-16 21:59:00",
       "closingPhysic": "2026-12-16 23:59:00"
-    },
-    {
-      "vessel": "ERASMUS LEO",
-      "line": "MCC",
-      "voyIn": "649S",
-      "voyOut": "650N",
-      "service": "I15",
-      "status": "ACTIVE",
-      "etb": "2026-12-17 11:00:00",
-      "ata": "2026-12-17 10:42:00",
-      "etd": "2026-12-18 18:00:00",
-      "atd": "",
-      "openStacking": "2026-12-12 01:00:00",
-      "closingDocument": "2026-12-17 01:00:00",
-      "closingPhysic": "2026-12-17 03:00:00"
     },
     {
       "vessel": "IRENES RAY",
@@ -507,7 +507,7 @@
       "status": "REGISTER",
       "etb": "2026-12-20 17:00:00",
       "ata": "",
-      "etd": "2026-12-22 00:00:00",
+      "etd": "2026-12-22 05:00:00",
       "atd": "",
       "openStacking": "2026-12-16 01:00:00",
       "closingDocument": "2026-12-20 03:00:00",
@@ -559,6 +559,21 @@
       "closingPhysic": "2026-12-18 23:59:00"
     },
     {
+      "vessel": "TMS GLORY",
+      "line": "TMS",
+      "voyIn": "S26100",
+      "voyOut": "S26100",
+      "service": "TMS TRANS",
+      "status": "REGISTER",
+      "etb": "2026-12-19 12:00:00",
+      "ata": "",
+      "etd": "2026-12-19 17:00:00",
+      "atd": "",
+      "openStacking": "",
+      "closingDocument": "",
+      "closingPhysic": ""
+    },
+    {
       "vessel": "TB AQUARIUS - BG PSB 2510",
       "line": "SAMIN",
       "voyIn": "025E",
@@ -572,36 +587,6 @@
       "openStacking": "",
       "closingDocument": "",
       "closingPhysic": ""
-    },
-    {
-      "vessel": "TMS GLORY",
-      "line": "TMS",
-      "voyIn": "S26100",
-      "voyOut": "S26100",
-      "service": "TMS TRANS",
-      "status": "REGISTER",
-      "etb": "2026-12-19 08:00:00",
-      "ata": "",
-      "etd": "2026-12-19 12:00:00",
-      "atd": "",
-      "openStacking": "",
-      "closingDocument": "",
-      "closingPhysic": ""
-    },
-    {
-      "vessel": "SITC LIANYUNGANG",
-      "line": "SIT",
-      "voyIn": "2634S",
-      "voyOut": "2635N",
-      "service": "JTH",
-      "status": "REGISTER",
-      "etb": "2026-12-18 20:00:00",
-      "ata": "",
-      "etd": "2026-12-19 18:00:00",
-      "atd": "",
-      "openStacking": "2026-12-15 01:00:00",
-      "closingDocument": "2026-12-18 16:00:00",
-      "closingPhysic": "2026-12-18 18:00:00"
     },
     {
       "vessel": "CAPTAIN THANASIS I",
