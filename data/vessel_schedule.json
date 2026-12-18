@@ -1,7 +1,7 @@
 {
-  "lastUpdated": "2026-12-18T16:58:06.652Z",
-  "totalScraped": 72,
-  "totalFiltered": 41,
+  "lastUpdated": "2026-12-18T21:20:18.206Z",
+  "totalScraped": 71,
+  "totalFiltered": 42,
   "vessels": [
     {
       "vessel": "SITC LIANYUNGANG",
@@ -19,21 +19,6 @@
       "closingPhysic": "2026-12-18 18:00:00"
     },
     {
-      "vessel": "EVER BUILD",
-      "line": "EMC",
-      "voyIn": "1218-090B",
-      "voyOut": "1218-090B",
-      "service": "JPI-B",
-      "status": "ACTIVE",
-      "etb": "2026-12-17 21:00:00",
-      "ata": "2026-12-17 21:54:19",
-      "etd": "2026-12-18 23:00:00",
-      "atd": "",
-      "openStacking": "2026-12-14 01:00:00",
-      "closingDocument": "2026-12-16 21:59:00",
-      "closingPhysic": "2026-12-16 23:59:00"
-    },
-    {
       "vessel": "IRENES RAY",
       "line": "MCC",
       "voyIn": "650S",
@@ -47,6 +32,36 @@
       "openStacking": "2026-12-12 01:00:00",
       "closingDocument": "2026-12-16 13:00:00",
       "closingPhysic": "2026-12-16 15:00:00"
+    },
+    {
+      "vessel": "SITC YUNCHENG",
+      "line": "SIT",
+      "voyIn": "2626S",
+      "voyOut": "2701N",
+      "service": "CMI",
+      "status": "REGISTER",
+      "etb": "2027-01-01 13:00:00",
+      "ata": "",
+      "etd": "2027-01-02 08:00:00",
+      "atd": "",
+      "openStacking": "",
+      "closingDocument": "",
+      "closingPhysic": ""
+    },
+    {
+      "vessel": "EVER BEAMY",
+      "line": "EMA",
+      "voyIn": "1220-084B",
+      "voyOut": "1220-084B",
+      "service": "JPI-B",
+      "status": "REGISTER",
+      "etb": "2027-01-01 10:00:00",
+      "ata": "",
+      "etd": "2027-01-02 08:00:00",
+      "atd": "",
+      "openStacking": "",
+      "closingDocument": "",
+      "closingPhysic": ""
     },
     {
       "vessel": "IRENES RAY",
@@ -94,21 +109,6 @@
       "closingPhysic": ""
     },
     {
-      "vessel": "OKEE CORNELIA",
-      "line": "MCC",
-      "voyIn": "651S",
-      "voyOut": "652N",
-      "service": "I15",
-      "status": "REGISTER",
-      "etb": "2026-12-31 10:00:00",
-      "ata": "",
-      "etd": "2027-01-01 07:00:00",
-      "atd": "",
-      "openStacking": "",
-      "closingDocument": "",
-      "closingPhysic": ""
-    },
-    {
       "vessel": "SITC YUHE",
       "line": "SIT",
       "voyIn": "2634S",
@@ -118,6 +118,21 @@
       "etb": "2026-12-31 10:00:00",
       "ata": "",
       "etd": "2027-01-01 04:00:00",
+      "atd": "",
+      "openStacking": "",
+      "closingDocument": "",
+      "closingPhysic": ""
+    },
+    {
+      "vessel": "OKEE CORNELIA",
+      "line": "MCC",
+      "voyIn": "651S",
+      "voyOut": "652N",
+      "service": "I15",
+      "status": "REGISTER",
+      "etb": "2026-12-31 10:00:00",
+      "ata": "",
+      "etd": "2027-01-01 07:00:00",
       "atd": "",
       "openStacking": "",
       "closingDocument": "",
@@ -559,21 +574,6 @@
       "closingPhysic": "2026-12-18 23:59:00"
     },
     {
-      "vessel": "TMS GLORY",
-      "line": "TMS",
-      "voyIn": "S26100",
-      "voyOut": "S26100",
-      "service": "TMS TRANS",
-      "status": "REGISTER",
-      "etb": "2026-12-19 12:00:00",
-      "ata": "",
-      "etd": "2026-12-19 17:00:00",
-      "atd": "",
-      "openStacking": "",
-      "closingDocument": "",
-      "closingPhysic": ""
-    },
-    {
       "vessel": "TB AQUARIUS - BG PSB 2510",
       "line": "SAMIN",
       "voyIn": "025E",
@@ -583,6 +583,21 @@
       "etb": "2026-12-19 12:00:00",
       "ata": "",
       "etd": "2026-12-19 18:00:00",
+      "atd": "",
+      "openStacking": "",
+      "closingDocument": "",
+      "closingPhysic": ""
+    },
+    {
+      "vessel": "TMS GLORY",
+      "line": "TMS",
+      "voyIn": "S26100",
+      "voyOut": "S26100",
+      "service": "TMS TRANS",
+      "status": "REGISTER",
+      "etb": "2026-12-19 12:00:00",
+      "ata": "",
+      "etd": "2026-12-19 17:00:00",
       "atd": "",
       "openStacking": "",
       "closingDocument": "",
