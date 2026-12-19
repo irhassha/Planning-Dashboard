@@ -1,8 +1,23 @@
 {
-  "lastUpdated": "2026-12-18T21:20:18.206Z",
+  "lastUpdated": "2026-12-19T02:47:02.967Z",
   "totalScraped": 71,
-  "totalFiltered": 42,
+  "totalFiltered": 41,
   "vessels": [
+    {
+      "vessel": "TMS GLORY",
+      "line": "TMS",
+      "voyIn": "S26100",
+      "voyOut": "S26100",
+      "service": "TMS TRANS",
+      "status": "ACTIVE",
+      "etb": "2026-12-19 12:00:00",
+      "ata": "2026-12-19 05:55:26",
+      "etd": "2026-12-19 17:00:00",
+      "atd": "",
+      "openStacking": "",
+      "closingDocument": "",
+      "closingPhysic": ""
+    },
     {
       "vessel": "SITC LIANYUNGANG",
       "line": "SIT",
@@ -17,21 +32,6 @@
       "openStacking": "2026-12-15 01:00:00",
       "closingDocument": "2026-12-18 16:00:00",
       "closingPhysic": "2026-12-18 18:00:00"
-    },
-    {
-      "vessel": "IRENES RAY",
-      "line": "MCC",
-      "voyIn": "650S",
-      "voyOut": "651W",
-      "service": "IN1",
-      "status": "ACTIVE",
-      "etb": "2026-12-17 10:00:00",
-      "ata": "2026-12-17 08:24:00",
-      "etd": "2026-12-19 12:00:00",
-      "atd": "",
-      "openStacking": "2026-12-12 01:00:00",
-      "closingDocument": "2026-12-16 13:00:00",
-      "closingPhysic": "2026-12-16 15:00:00"
     },
     {
       "vessel": "SITC YUNCHENG",
@@ -529,6 +529,21 @@
       "closingPhysic": "2026-12-20 05:00:00"
     },
     {
+      "vessel": "EVER BIRTH",
+      "line": "EMA",
+      "voyIn": "1221-112A",
+      "voyOut": "1221-112A",
+      "service": "JPI-A",
+      "status": "REGISTER",
+      "etb": "2026-12-20 03:00:00",
+      "ata": "",
+      "etd": "2026-12-21 08:00:00",
+      "atd": "",
+      "openStacking": "2026-12-16 01:00:00",
+      "closingDocument": "2026-12-18 21:59:00",
+      "closingPhysic": "2026-12-18 23:59:00"
+    },
+    {
       "vessel": "TB. MARINA 2002 - BG. BAHTERA MARINE 3001",
       "line": "LKA",
       "voyIn": "0926B",
@@ -559,21 +574,6 @@
       "closingPhysic": ""
     },
     {
-      "vessel": "EVER BIRTH",
-      "line": "EMA",
-      "voyIn": "1221-112A",
-      "voyOut": "1221-112A",
-      "service": "JPI-A",
-      "status": "REGISTER",
-      "etb": "2026-12-19 20:00:00",
-      "ata": "",
-      "etd": "2026-12-21 01:00:00",
-      "atd": "",
-      "openStacking": "2026-12-16 01:00:00",
-      "closingDocument": "2026-12-18 21:59:00",
-      "closingPhysic": "2026-12-18 23:59:00"
-    },
-    {
       "vessel": "TB AQUARIUS - BG PSB 2510",
       "line": "SAMIN",
       "voyIn": "025E",
@@ -583,21 +583,6 @@
       "etb": "2026-12-19 12:00:00",
       "ata": "",
       "etd": "2026-12-19 18:00:00",
-      "atd": "",
-      "openStacking": "",
-      "closingDocument": "",
-      "closingPhysic": ""
-    },
-    {
-      "vessel": "TMS GLORY",
-      "line": "TMS",
-      "voyIn": "S26100",
-      "voyOut": "S26100",
-      "service": "TMS TRANS",
-      "status": "REGISTER",
-      "etb": "2026-12-19 12:00:00",
-      "ata": "",
-      "etd": "2026-12-19 17:00:00",
       "atd": "",
       "openStacking": "",
       "closingDocument": "",
