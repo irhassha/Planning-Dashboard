@@ -1,8 +1,23 @@
 {
-  "lastUpdated": "2026-12-20T11:15:50.503Z",
+  "lastUpdated": "2026-12-20T16:23:01.501Z",
   "totalScraped": 64,
   "totalFiltered": 31,
   "vessels": [
+    {
+      "vessel": "AS CALIFORNIA",
+      "line": "MCC",
+      "voyIn": "650X",
+      "voyOut": "650X",
+      "service": "TX4",
+      "status": "ACTIVE",
+      "etb": "2026-12-20 20:00:00",
+      "ata": "2026-12-20 19:07:00",
+      "etd": "2026-12-21 15:00:00",
+      "atd": "",
+      "openStacking": "2026-12-15 01:00:00",
+      "closingDocument": "2026-12-20 09:00:00",
+      "closingPhysic": "2026-12-20 11:00:00"
+    },
     {
       "vessel": "AS PENELOPE",
       "line": "HLC",
@@ -11,7 +26,7 @@
       "service": "JKF",
       "status": "ACTIVE",
       "etb": "2026-12-20 17:00:00",
-      "ata": "2026-12-20 17:14:37",
+      "ata": "2026-12-20 16:19:00",
       "etd": "2026-12-22 05:00:00",
       "atd": "",
       "openStacking": "2026-12-16 01:00:00",
@@ -437,21 +452,6 @@
       "openStacking": "2026-12-18 01:00:00",
       "closingDocument": "2026-12-21 16:00:00",
       "closingPhysic": "2026-12-21 18:00:00"
-    },
-    {
-      "vessel": "AS CALIFORNIA",
-      "line": "MCC",
-      "voyIn": "650X",
-      "voyOut": "650X",
-      "service": "TX4",
-      "status": "REGISTER",
-      "etb": "2026-12-20 20:00:00",
-      "ata": "",
-      "etd": "2026-12-21 15:00:00",
-      "atd": "",
-      "openStacking": "2026-12-15 01:00:00",
-      "closingDocument": "2026-12-20 09:00:00",
-      "closingPhysic": "2026-12-20 11:00:00"
     },
     {
       "vessel": "CAPTAIN THANASIS I",
