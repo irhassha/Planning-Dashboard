@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-24T03:46:51.418Z",
+  "lastUpdated": "2026-12-24T12:51:39.122Z",
   "totalScraped": 67,
   "totalFiltered": 36,
   "vessels": [
@@ -124,15 +124,15 @@
       "closingPhysic": ""
     },
     {
-      "vessel": "SKY PEACE",
+      "vessel": "JULIUS-S",
       "line": "MCC",
-      "voyIn": "652S",
-      "voyOut": "653N",
+      "voyIn": "651S",
+      "voyOut": "652N",
       "service": "IA1",
       "status": "REGISTER",
-      "etb": "2027-01-03 22:00:00",
+      "etb": "2027-01-04 05:00:00",
       "ata": "",
-      "etd": "2027-01-05 02:00:00",
+      "etd": "2027-01-05 08:00:00",
       "atd": "",
       "openStacking": "",
       "closingDocument": "",
@@ -154,15 +154,15 @@
       "closingPhysic": ""
     },
     {
-      "vessel": "JULIUS-S",
+      "vessel": "SKY PEACE",
       "line": "MCC",
-      "voyIn": "651S",
-      "voyOut": "652N",
+      "voyIn": "652S",
+      "voyOut": "653N",
       "service": "IA1",
       "status": "REGISTER",
-      "etb": "2027-01-03 07:00:00",
+      "etb": "2027-01-03 11:00:00",
       "ata": "",
-      "etd": "2027-01-04 10:00:00",
+      "etd": "2027-01-04 15:00:00",
       "atd": "",
       "openStacking": "",
       "closingDocument": "",
@@ -184,21 +184,6 @@
       "closingPhysic": ""
     },
     {
-      "vessel": "AS PENELOPE",
-      "line": "HLC",
-      "voyIn": "652S",
-      "voyOut": "653W",
-      "service": "JKF",
-      "status": "REGISTER",
-      "etb": "2027-01-02 05:00:00",
-      "ata": "",
-      "etd": "2027-01-03 18:00:00",
-      "atd": "",
-      "openStacking": "",
-      "closingDocument": "",
-      "closingPhysic": ""
-    },
-    {
       "vessel": "EVER BEAMY",
       "line": "EMA",
       "voyIn": "1220-084B",
@@ -212,6 +197,21 @@
       "openStacking": "2026-12-30 01:00:00",
       "closingDocument": "2027-01-02 00:00:00",
       "closingPhysic": "2027-01-02 02:00:00"
+    },
+    {
+      "vessel": "AS PENELOPE",
+      "line": "HLC",
+      "voyIn": "652S",
+      "voyOut": "653W",
+      "service": "JKF",
+      "status": "REGISTER",
+      "etb": "2027-01-01 23:00:00",
+      "ata": "",
+      "etd": "2027-01-03 07:00:00",
+      "atd": "",
+      "openStacking": "",
+      "closingDocument": "",
+      "closingPhysic": ""
     },
     {
       "vessel": "HMM HARVEST",
@@ -229,21 +229,6 @@
       "closingPhysic": "2026-12-31 23:00:00"
     },
     {
-      "vessel": "SEASPAN CALICANTO",
-      "line": "MCC",
-      "voyIn": "651S",
-      "voyOut": "653N",
-      "service": "IA8",
-      "status": "REGISTER",
-      "etb": "2027-01-01 06:00:00",
-      "ata": "",
-      "etd": "2027-01-02 01:00:00",
-      "atd": "",
-      "openStacking": "",
-      "closingDocument": "",
-      "closingPhysic": ""
-    },
-    {
       "vessel": "SITC YUHE",
       "line": "SIT",
       "voyIn": "2634S",
@@ -257,6 +242,21 @@
       "openStacking": "2026-12-24 01:00:00",
       "closingDocument": "2026-12-28 13:00:00",
       "closingPhysic": "2026-12-28 15:00:00"
+    },
+    {
+      "vessel": "SEASPAN CALICANTO",
+      "line": "MCC",
+      "voyIn": "651S",
+      "voyOut": "653N",
+      "service": "IA8",
+      "status": "REGISTER",
+      "etb": "2027-01-01 01:00:00",
+      "ata": "",
+      "etd": "2027-01-01 20:00:00",
+      "atd": "",
+      "openStacking": "",
+      "closingDocument": "",
+      "closingPhysic": ""
     },
     {
       "vessel": "SITC YUNCHENG",
@@ -274,21 +274,6 @@
       "closingPhysic": "2026-12-30 18:00:00"
     },
     {
-      "vessel": "EVER BURLY",
-      "line": "EMC",
-      "voyIn": "S096",
-      "voyOut": "N096",
-      "service": "CIM",
-      "status": "REGISTER",
-      "etb": "2026-12-30 23:00:00",
-      "ata": "",
-      "etd": "2027-01-01 02:00:00",
-      "atd": "",
-      "openStacking": "",
-      "closingDocument": "",
-      "closingPhysic": ""
-    },
-    {
       "vessel": "AS CASPRIA",
       "line": "GSL",
       "voyIn": "383N",
@@ -304,19 +289,34 @@
       "closingPhysic": "2026-12-30 10:00:00"
     },
     {
+      "vessel": "EVER BURLY",
+      "line": "EMC",
+      "voyIn": "S096",
+      "voyOut": "N096",
+      "service": "CIM",
+      "status": "REGISTER",
+      "etb": "2026-12-30 16:00:00",
+      "ata": "",
+      "etd": "2026-12-31 22:00:00",
+      "atd": "",
+      "openStacking": "2026-12-27 01:00:00",
+      "closingDocument": "2026-12-30 05:00:00",
+      "closingPhysic": "2026-12-30 07:00:00"
+    },
+    {
       "vessel": "EVER ORIENT",
       "line": "EMC",
       "voyIn": "0506-115S",
       "voyOut": "0506-115N",
       "service": "CIT",
       "status": "REGISTER",
-      "etb": "2026-12-30 07:00:00",
+      "etb": "2026-12-30 08:00:00",
       "ata": "",
       "etd": "2026-12-31 02:00:00",
       "atd": "",
-      "openStacking": "",
-      "closingDocument": "",
-      "closingPhysic": ""
+      "openStacking": "2026-12-27 01:00:00",
+      "closingDocument": "2026-12-29 21:59:00",
+      "closingPhysic": "2026-12-29 23:59:00"
     },
     {
       "vessel": "MV. DA DE",
@@ -325,9 +325,9 @@
       "voyOut": "1S",
       "service": "ADI",
       "status": "REGISTER",
-      "etb": "2026-12-30 06:00:00",
+      "etb": "2026-12-29 12:00:00",
       "ata": "",
-      "etd": "2026-12-31 06:00:00",
+      "etd": "2026-12-30 12:00:00",
       "atd": "",
       "openStacking": "",
       "closingDocument": "",
@@ -342,7 +342,7 @@
       "status": "REGISTER",
       "etb": "2026-12-29 06:00:00",
       "ata": "",
-      "etd": "2026-12-30 13:00:00",
+      "etd": "2026-12-30 14:00:00",
       "atd": "",
       "openStacking": "2026-12-24 01:00:00",
       "closingDocument": "2026-12-28 21:00:00",
@@ -372,7 +372,7 @@
       "status": "REGISTER",
       "etb": "2026-12-28 07:00:00",
       "ata": "",
-      "etd": "2026-12-29 06:00:00",
+      "etd": "2026-12-29 08:00:00",
       "atd": "",
       "openStacking": "2026-12-23 01:00:00",
       "closingDocument": "2026-12-26 05:00:00",
