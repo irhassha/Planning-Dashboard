@@ -800,7 +800,10 @@ function loadNPCT1Schedule() {
             }
             renderNPCT1Schedule();
             // Also refreshes the anomalies summary
-            if (isInvLoaded) renderClusterSpreading();
+            if (isInvLoaded) {
+                renderClusterSpreading();
+                renderEmptySummary();
+            }
             if (typeof renderYardTemplateTab === 'function') renderYardTemplateTab();
         })
         .catch(err => {
@@ -2006,7 +2009,7 @@ function getWebEtbForVoyages(carrier, voyages, service) {
 
 // Vessel calls with export boxes in the yard, not yet arrived and with ETB within the next
 // ANOMALY_BERTHING_DAYS, soonest first. The ETB comes from the web schedule when the voyage out
-// matches; otherwise from the Call List (by carrier code), or the web schedule by vessel name.
+// matches; otherwise from the Call List (by carrier code). Never guessed from the service alone.
 function getUpcomingBerthingCalls() {
     const now = new Date();
     const limit = new Date(now.getTime() + ANOMALY_BERTHING_DAYS * 24 * 3600 * 1000);
@@ -2026,27 +2029,19 @@ function getUpcomingBerthingCalls() {
     });
 
     const matchedCarriers = new Map(); // carrier -> calls matched by voyage
-    const claimedWebCalls = new Set();
     const unmatched = [];
     yardCalls.forEach(call => {
         const web = findWebCallByVoyage(call.carrier, call.voyage, call.service);
         if (!web) { unmatched.push(call); return; }
-        claimedWebCalls.add(web);
         if (!matchedCarriers.has(call.carrier)) matchedCarriers.set(call.carrier, []);
         matchedCarriers.get(call.carrier).push({ ...call, ...toWebCall(web), keys: new Set([call.key]) });
     });
     const calls = Array.from(matchedCarriers.values()).flat().filter(isUpcoming);
 
-    // Fallback by carrier code: soonest upcoming call per carrier
+    // Fallback by carrier code: soonest upcoming Call List entry per carrier
     const fallback = new Map();
-    const source = scheduleData.length
-        ? scheduleData.map(v => ({ carrier: v.carrier, etb: v.eta, ata: v.ata })).filter(isUpcoming)
-        : npct1ScheduleData
-            .filter(v => !claimedWebCalls.has(v))
-            .map(v => ({ ...toWebCall(v), web: v }))
-            .filter(isUpcoming)
-            .map(v => ({ ...v, carrier: matchVesselToCarrierCode(v.web.vessel, v.web.service, v.etb, v.web.line) }));
-    source.sort((a, b) => a.etb - b.etb).forEach(v => {
+    const callList = scheduleData.map(v => ({ carrier: v.carrier, etb: v.eta, ata: v.ata })).filter(isUpcoming);
+    callList.sort((a, b) => a.etb - b.etb).forEach(v => {
         if (!fallback.has(v.carrier)) fallback.set(v.carrier, { carrier: v.carrier, voyage: '', etb: v.etb, keys: new Set() });
     });
 
@@ -4072,7 +4067,8 @@ function renderEmptySummary() {
         let stats = {};
         emptyData.filter(d => d.move.includes('export') && filterFn(d)).forEach(d => {
             let key = `${d.carrier}||${String(d.service || '').toUpperCase()}`;
-            if (!stats[key]) stats[key] = { carrier: d.carrier, service: d.service || '', c20: 0, c40: 0, c45: 0, total: 0, eta: null };
+            if (!stats[key]) stats[key] = { carrier: d.carrier, service: d.service || '', c20: 0, c40: 0, c45: 0, total: 0, voyages: new Set(), eta: null };
+            stats[key].voyages.add(yardCallKey(d).split('|')[1]);
             if (d.length.startsWith('20')) stats[key].c20++;
             else if (d.length.startsWith('45')) stats[key].c45++;
             else stats[key].c40++;
@@ -4082,6 +4078,11 @@ function renderEmptySummary() {
                 const earliest = scheduleRows.reduce((min, row) => (!min || row.eta.getTime() < min.getTime() ? row.eta : min), null);
                 if (earliest) stats[key].eta = earliest;
             }
+        });
+        // The web ETB of the matching voyage out wins over the Call List ETA set above
+        Object.values(stats).forEach(st => {
+            const etb = getWebEtbForVoyages(st.carrier, st.voyages, String(st.service).toUpperCase());
+            if (etb) st.eta = etb;
         });
         return Object.values(stats).sort((a, b) => {
             if (a.eta && b.eta) return a.eta - b.eta;
