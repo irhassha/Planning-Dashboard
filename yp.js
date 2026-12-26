@@ -2003,17 +2003,14 @@ function renderUpcomingAnomalies(elementId, anomalyRows, upcoming, colorClass) {
     const pad = n => String(n).padStart(2, '0');
     const formatEtb = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-    const list = affected.map(v => {
-        const label = v.name === v.carrier ? v.name : `${v.name} (${v.carrier})`;
-        return `
+    const list = affected.map(v => `
             <div class="flex items-center justify-between gap-2 text-[11px]">
-                <span class="font-bold text-slate-700 truncate" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
+                <span class="font-bold text-slate-700">${escapeHtml(v.carrier)}</span>
                 <span class="flex items-center gap-2 whitespace-nowrap">
                     <span class="text-slate-500">ETB ${formatEtb(v.etb)}</span>
                     <span class="font-black ${colorClass} min-w-[3rem] text-right">${v.count} ${v.count === 1 ? 'row' : 'rows'}</span>
                 </span>
-            </div>`;
-    }).join('');
+            </div>`).join('');
 
     el.innerHTML = `
         <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-slate-500 mb-1.5">
@@ -3487,6 +3484,8 @@ async function executeClusterImageDownload(type) {
                             div.style.width = 'auto';
                             div.style.maxWidth = 'none';
                         });
+                        // Show every critical HK vessel instead of the scrolled part
+                        clonedRoot.querySelectorAll('#yardAnomaliesSummaryCard .max-h-32').forEach(div => { div.style.maxHeight = 'none'; });
 
                         clonedRoot.querySelectorAll('.sticky, thead').forEach(node => {
                             node.style.position = 'static';
