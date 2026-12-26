@@ -799,6 +799,7 @@ function loadNPCT1Schedule() {
                 el.innerHTML = `<span class="material-symbols-outlined text-[14px] align-middle mr-1">schedule</span> Updated: ${dd}/${mm} ${hh}:${mi}`;
             }
             renderNPCT1Schedule();
+            window.renderYardAnomaliesSummary();
             if (typeof renderYardTemplateTab === 'function') renderYardTemplateTab();
         })
         .catch(err => {
@@ -1945,18 +1946,84 @@ window.calculateYardAnomalies = function () {
         });
 
         if (uniqueVessels.size >= 2) {
-            mixVesselRows.push({ rowKey, vessels: Array.from(uniqueVessels) });
+            mixVesselRows.push({ rowKey, vessels: Array.from(uniqueVessels), carriers: Array.from(uniqueVessels) });
         }
         if (uniqueSpods.size >= 2) {
-            mixSpodRows.push({ rowKey, spods: Array.from(uniqueSpods) });
+            mixSpodRows.push({ rowKey, spods: Array.from(uniqueSpods), carriers: Array.from(uniqueVessels) });
         }
         if (uniqueWcs.size >= 2) {
-            mixWcRows.push({ rowKey, wcs: Array.from(uniqueWcs) });
+            mixWcRows.push({ rowKey, wcs: Array.from(uniqueWcs), carriers: Array.from(uniqueVessels) });
         }
     });
 
     return { mixVesselRows, mixSpodRows, mixWcRows };
 };
+
+const ANOMALY_BERTHING_DAYS = 3;
+
+// Vessels not yet arrived with ETB within the next ANOMALY_BERTHING_DAYS, soonest first.
+// The uploaded Call List is preferred because its carrier codes equal those in the Unit List;
+// vessel_schedule.json only has vessel names, so those are mapped to a carrier code.
+function getUpcomingBerthingVessels() {
+    const now = new Date();
+    const limit = new Date(now.getTime() + ANOMALY_BERTHING_DAYS * 24 * 3600 * 1000);
+    const useCallList = scheduleData.length > 0;
+    const source = useCallList
+        ? scheduleData.map(v => ({ name: v.carrier, service: v.service, etb: v.eta, ata: v.ata }))
+        : npct1ScheduleData.map(v => ({ name: v.vessel, service: v.service, line: v.line, etb: v.etb ? new Date(v.etb) : null, ata: v.ata }));
+
+    const seen = new Set();
+    return source
+        .filter(v => v.name && !v.ata && v.etb && v.etb > now && v.etb <= limit)
+        .sort((a, b) => a.etb - b.etb)
+        .map(v => ({
+            ...v,
+            carrier: useCallList ? v.name : matchVesselToCarrierCode(v.name, v.service, v.etb, v.line)
+        }))
+        // One carrier code belongs to one call: the soonest, so rows are not counted twice
+        .filter(v => !seen.has(v.carrier) && seen.add(v.carrier));
+}
+
+function renderUpcomingAnomalies(elementId, anomalyRows, upcoming, colorClass) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+
+    // Without a Unit List there is nothing to count
+    const hasInventory = !!(window.invData && window.invData.length);
+    el.classList.toggle('hidden', !hasInventory);
+    if (!hasInventory) return;
+
+    const affected = upcoming
+        .map(v => ({ ...v, count: anomalyRows.filter(r => r.carriers.includes(v.carrier)).length }))
+        .filter(v => v.count > 0);
+    // A row shared by two vessels counts once in the total
+    const codes = new Set(affected.map(v => v.carrier));
+    const totalRows = anomalyRows.filter(r => r.carriers.some(c => codes.has(c))).length;
+
+    const pad = n => String(n).padStart(2, '0');
+    const formatEtb = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+    const list = affected.map(v => {
+        const label = v.name === v.carrier ? v.name : `${v.name} (${v.carrier})`;
+        return `
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-bold text-slate-700 truncate" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
+                <span class="flex items-center gap-2 whitespace-nowrap">
+                    <span class="text-slate-500">ETB ${formatEtb(v.etb)}</span>
+                    <span class="font-black ${colorClass} min-w-[3rem] text-right">${v.count} ${v.count === 1 ? 'row' : 'rows'}</span>
+                </span>
+            </div>`;
+    }).join('');
+
+    el.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-slate-500 mb-1.5">
+            <span>Critical HK Immediately</span>
+            <span>${affected.length} ${affected.length === 1 ? 'vessel' : 'vessels'} · ${totalRows} ${totalRows === 1 ? 'row' : 'rows'}</span>
+        </div>
+        ${list
+            ? `<div class="space-y-1 max-h-32 overflow-y-auto custom-scrollbar pr-1">${list}</div>`
+            : `<div class="text-[11px] text-slate-400">${upcoming.length ? 'No anomalies for vessels berthing soon' : 'No vessels scheduled in this period'}</div>`}`;
+}
 
 window.renderYardAnomaliesSummary = function () {
     const { mixVesselRows, mixSpodRows, mixWcRows } = window.calculateYardAnomalies();
@@ -1968,6 +2035,11 @@ window.renderYardAnomaliesSummary = function () {
     if (countVesselEl) countVesselEl.textContent = mixVesselRows.length;
     if (countSpodEl) countSpodEl.textContent = mixSpodRows.length;
     if (countWcEl) countWcEl.textContent = mixWcRows.length;
+
+    const upcoming = getUpcomingBerthingVessels();
+    renderUpcomingAnomalies('anomaliesMixVesselUpcoming', mixVesselRows, upcoming, 'text-red-600');
+    renderUpcomingAnomalies('anomaliesMixSpodUpcoming', mixSpodRows, upcoming, 'text-orange-600');
+    renderUpcomingAnomalies('anomaliesMixWcUpcoming', mixWcRows, upcoming, 'text-purple-600');
 };
 
 window.closeAnomaliesModal = function () {
