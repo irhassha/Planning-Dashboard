@@ -799,7 +799,8 @@ function loadNPCT1Schedule() {
                 el.innerHTML = `<span class="material-symbols-outlined text-[14px] align-middle mr-1">schedule</span> Updated: ${dd}/${mm} ${hh}:${mi}`;
             }
             renderNPCT1Schedule();
-            window.renderYardAnomaliesSummary();
+            // Also refreshes the anomalies summary
+            if (isInvLoaded) renderClusterSpreading();
             if (typeof renderYardTemplateTab === 'function') renderYardTemplateTab();
         })
         .catch(err => {
@@ -1489,8 +1490,9 @@ function renderClusterSpreading() {
         if (!c || c === '0' || c === 'NIL') return;
         const service = String(it.service || '').toUpperCase();
         const key = `${c}||${service}`;
-        if (!stats[key]) stats[key] = { carrier: c, service, blocks: {}, total: 0, totalAll: 0, allUnits: [], clusters: new Set(), eta: null };
+        if (!stats[key]) stats[key] = { carrier: c, service, blocks: {}, total: 0, totalAll: 0, allUnits: [], clusters: new Set(), voyages: new Set(), eta: null };
 
+        stats[key].voyages.add(yardCallKey(it).split('|')[1]);
         stats[key].totalAll++;
         stats[key].allUnits.push(it);
 
@@ -1522,6 +1524,12 @@ function renderClusterSpreading() {
             }, null);
             if (earliest) stats[key].eta = earliest;
         }
+    });
+
+    // The web ETB of the matching voyage out wins over the Call List ETA set above
+    Object.values(stats).forEach(st => {
+        const etb = getWebEtbForVoyages(st.carrier, st.voyages, st.service);
+        if (etb) st.eta = etb;
     });
 
     let sorted = Object.entries(stats).sort(([kA, a], [kB, b]) => {
@@ -1921,6 +1929,7 @@ window.calculateYardAnomalies = function () {
     Object.keys(rowItems).forEach(rowKey => {
         const items = rowItems[rowKey];
         const uniqueVessels = new Set();
+        const uniqueCalls = new Set();
         const uniqueSpods = new Set();
         const uniqueWcs = new Set();
 
@@ -1928,6 +1937,7 @@ window.calculateYardAnomalies = function () {
             const c = String(it.carrier || '').trim().toUpperCase();
             if (c && c !== '0' && c !== 'NIL' && c !== '-') {
                 uniqueVessels.add(c);
+                uniqueCalls.add(yardCallKey(it));
             }
             const sp = String(it.spod || '').trim().toUpperCase();
             if (sp && sp !== '0' && sp !== 'NIL' && sp !== '-' && sp !== '') {
@@ -1946,13 +1956,13 @@ window.calculateYardAnomalies = function () {
         });
 
         if (uniqueVessels.size >= 2) {
-            mixVesselRows.push({ rowKey, vessels: Array.from(uniqueVessels), carriers: Array.from(uniqueVessels) });
+            mixVesselRows.push({ rowKey, vessels: Array.from(uniqueVessels), calls: Array.from(uniqueCalls) });
         }
         if (uniqueSpods.size >= 2) {
-            mixSpodRows.push({ rowKey, spods: Array.from(uniqueSpods), carriers: Array.from(uniqueVessels) });
+            mixSpodRows.push({ rowKey, spods: Array.from(uniqueSpods), calls: Array.from(uniqueCalls) });
         }
         if (uniqueWcs.size >= 2) {
-            mixWcRows.push({ rowKey, wcs: Array.from(uniqueWcs), carriers: Array.from(uniqueVessels) });
+            mixWcRows.push({ rowKey, wcs: Array.from(uniqueWcs), calls: Array.from(uniqueCalls) });
         }
     });
 
@@ -1961,27 +1971,99 @@ window.calculateYardAnomalies = function () {
 
 const ANOMALY_BERTHING_DAYS = 3;
 
-// Vessels not yet arrived with ETB within the next ANOMALY_BERTHING_DAYS, soonest first.
-// The uploaded Call List is preferred because its carrier codes equal those in the Unit List;
-// vessel_schedule.json only has vessel names, so those are mapped to a carrier code.
-function getUpcomingBerthingVessels() {
+function normalizeVoyage(voyage) {
+    return String(voyage || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+// One vessel call in the yard: carrier code + voyage out
+function yardCallKey(it) {
+    // it.voyage can fall back to the inbound voyage, which must not be matched as outbound
+    const voyage = it.voyageOut || (it.voyage !== it.voyageIn ? it.voyage : '');
+    return `${String(it.carrier || '').trim().toUpperCase()}|${normalizeVoyage(voyage)}`;
+}
+
+// Web schedule entry for a yard call. Voyage numbers repeat between vessels (even within one
+// service), so the service or the vessel name must agree too. Returns null when ambiguous.
+function findWebCallByVoyage(carrier, voyage, service) {
+    if (!voyage) return null;
+    const sameVoyage = npct1ScheduleData.filter(v => normalizeVoyage(v.voyOut) === voyage);
+    const sameService = sameVoyage.filter(v => service && String(v.service || '').trim().toUpperCase() === service);
+    if (sameService.length === 1) return sameService[0];
+    const byName = (sameService.length ? sameService : sameVoyage).filter(v => isVesselCodeMatch(v.vessel, carrier));
+    return byName.length === 1 ? byName[0] : null;
+}
+
+// Soonest web ETB among the given voyages, ignoring departed calls unless nothing else matches
+function getWebEtbForVoyages(carrier, voyages, service) {
+    const now = new Date();
+    const calls = Array.from(voyages)
+        .map(voyage => findWebCallByVoyage(carrier, voyage, service))
+        .filter(v => v && v.etb);
+    const active = calls.filter(v => !v.atd && !(v.etd && new Date(v.etd) < now));
+    const etbs = (active.length ? active : calls).map(v => new Date(v.etb)).sort((a, b) => a - b);
+    return etbs[0] || null;
+}
+
+// Vessel calls with export boxes in the yard, not yet arrived and with ETB within the next
+// ANOMALY_BERTHING_DAYS, soonest first. The ETB comes from the web schedule when the voyage out
+// matches; otherwise from the Call List (by carrier code), or the web schedule by vessel name.
+function getUpcomingBerthingCalls() {
     const now = new Date();
     const limit = new Date(now.getTime() + ANOMALY_BERTHING_DAYS * 24 * 3600 * 1000);
-    const useCallList = scheduleData.length > 0;
-    const source = useCallList
-        ? scheduleData.map(v => ({ name: v.carrier, service: v.service, etb: v.eta, ata: v.ata }))
-        : npct1ScheduleData.map(v => ({ name: v.vessel, service: v.service, line: v.line, etb: v.etb ? new Date(v.etb) : null, ata: v.ata }));
+    const isUpcoming = v => !v.ata && v.etb && v.etb > now && v.etb <= limit;
+    const toWebCall = v => ({ etb: v.etb ? new Date(v.etb) : null, ata: v.ata });
 
-    const seen = new Set();
-    return source
-        .filter(v => v.name && !v.ata && v.etb && v.etb > now && v.etb <= limit)
-        .sort((a, b) => a.etb - b.etb)
-        .map(v => ({
-            ...v,
-            carrier: useCallList ? v.name : matchVesselToCarrierCode(v.name, v.service, v.etb, v.line)
-        }))
-        // One carrier code belongs to one call: the soonest, so rows are not counted twice
-        .filter(v => !seen.has(v.carrier) && seen.add(v.carrier));
+    const yardCalls = new Map();
+    (window.invData || []).forEach(it => {
+        if (!it.move || !it.move.includes('export') || !it.carrier) return;
+        const key = yardCallKey(it);
+        if (!yardCalls.has(key)) {
+            const [carrier, voyage] = key.split('|');
+            yardCalls.set(key, { key, carrier, voyage, service: '' });
+        }
+        const call = yardCalls.get(key);
+        if (!call.service) call.service = String(it.service || '').trim().toUpperCase();
+    });
+
+    const matchedCarriers = new Map(); // carrier -> calls matched by voyage
+    const claimedWebCalls = new Set();
+    const unmatched = [];
+    yardCalls.forEach(call => {
+        const web = findWebCallByVoyage(call.carrier, call.voyage, call.service);
+        if (!web) { unmatched.push(call); return; }
+        claimedWebCalls.add(web);
+        if (!matchedCarriers.has(call.carrier)) matchedCarriers.set(call.carrier, []);
+        matchedCarriers.get(call.carrier).push({ ...call, ...toWebCall(web), keys: new Set([call.key]) });
+    });
+    const calls = Array.from(matchedCarriers.values()).flat().filter(isUpcoming);
+
+    // Fallback by carrier code: soonest upcoming call per carrier
+    const fallback = new Map();
+    const source = scheduleData.length
+        ? scheduleData.map(v => ({ carrier: v.carrier, etb: v.eta, ata: v.ata })).filter(isUpcoming)
+        : npct1ScheduleData
+            .filter(v => !claimedWebCalls.has(v))
+            .map(v => ({ ...toWebCall(v), web: v }))
+            .filter(isUpcoming)
+            .map(v => ({ ...v, carrier: matchVesselToCarrierCode(v.web.vessel, v.web.service, v.etb, v.web.line) }));
+    source.sort((a, b) => a.etb - b.etb).forEach(v => {
+        if (!fallback.has(v.carrier)) fallback.set(v.carrier, { carrier: v.carrier, voyage: '', etb: v.etb, keys: new Set() });
+    });
+
+    unmatched.forEach(call => {
+        if (matchedCarriers.has(call.carrier)) {
+            // Another voyage of this carrier is known: only boxes without a voyage join its soonest call
+            if (call.voyage) return;
+            const soonest = calls.filter(c => c.carrier === call.carrier).sort((a, b) => a.etb - b.etb)[0];
+            if (soonest) soonest.keys.add(call.key);
+        } else if (fallback.has(call.carrier)) {
+            fallback.get(call.carrier).keys.add(call.key);
+        }
+    });
+
+    return calls
+        .concat(Array.from(fallback.values()).filter(c => c.keys.size))
+        .sort((a, b) => a.etb - b.etb);
 }
 
 function renderUpcomingAnomalies(elementId, anomalyRows, upcoming, colorClass) {
@@ -1994,18 +2076,20 @@ function renderUpcomingAnomalies(elementId, anomalyRows, upcoming, colorClass) {
     if (!hasInventory) return;
 
     const affected = upcoming
-        .map(v => ({ ...v, count: anomalyRows.filter(r => r.carriers.includes(v.carrier)).length }))
+        .map(v => ({ ...v, count: anomalyRows.filter(r => r.calls.some(k => v.keys.has(k))).length }))
         .filter(v => v.count > 0);
     // A row shared by two vessels counts once in the total
-    const codes = new Set(affected.map(v => v.carrier));
-    const totalRows = anomalyRows.filter(r => r.carriers.some(c => codes.has(c))).length;
+    const keys = new Set(affected.flatMap(v => Array.from(v.keys)));
+    const totalRows = anomalyRows.filter(r => r.calls.some(k => keys.has(k))).length;
+    // The voyage is only needed to tell two calls of the same carrier apart
+    const label = v => affected.filter(o => o.carrier === v.carrier).length > 1 ? `${v.carrier} ${v.voyage}` : v.carrier;
 
     const pad = n => String(n).padStart(2, '0');
     const formatEtb = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
     const list = affected.map(v => `
             <div class="flex items-center justify-between gap-2 text-[11px]">
-                <span class="font-bold text-slate-700">${escapeHtml(v.carrier)}</span>
+                <span class="font-bold text-slate-700">${escapeHtml(label(v))}</span>
                 <span class="flex items-center gap-2 whitespace-nowrap">
                     <span class="text-slate-500">ETB ${formatEtb(v.etb)}</span>
                     <span class="font-black ${colorClass} min-w-[3rem] text-right">${v.count} ${v.count === 1 ? 'row' : 'rows'}</span>
@@ -2019,7 +2103,7 @@ function renderUpcomingAnomalies(elementId, anomalyRows, upcoming, colorClass) {
         </div>
         ${list
             ? `<div class="space-y-1 max-h-32 overflow-y-auto custom-scrollbar pr-1">${list}</div>`
-            : `<div class="text-[11px] text-slate-400">${upcoming.length ? 'No anomalies for vessels berthing soon' : 'No vessels scheduled in this period'}</div>`}`;
+            : `<div class="text-[11px] text-slate-400">No anomalies for vessels berthing soon</div>`}`;
 }
 
 window.renderYardAnomaliesSummary = function () {
@@ -2033,7 +2117,7 @@ window.renderYardAnomaliesSummary = function () {
     if (countSpodEl) countSpodEl.textContent = mixSpodRows.length;
     if (countWcEl) countWcEl.textContent = mixWcRows.length;
 
-    const upcoming = getUpcomingBerthingVessels();
+    const upcoming = getUpcomingBerthingCalls();
     renderUpcomingAnomalies('anomaliesMixVesselUpcoming', mixVesselRows, upcoming, 'text-red-600');
     renderUpcomingAnomalies('anomaliesMixSpodUpcoming', mixSpodRows, upcoming, 'text-orange-600');
     renderUpcomingAnomalies('anomaliesMixWcUpcoming', mixWcRows, upcoming, 'text-purple-600');
